@@ -1,17 +1,289 @@
 ---
-
+// src/pages/index.astro
+import QuienesSomos from '../components/QuienesSomos.astro';
+import Catalogo from '../components/Catalogo.astro';
+import Contacto from '../components/Contacto.astro';
+import VideoPresentacionAstroComponent from '../components/VideoPresentacion.astro';
+// Nota: Exporta la imagen de fondo desde Figma y guárdala en la carpeta public/
+// con el nombre 'portadaw.jfif' (o ajusta el nombre en el CSS de abajo).
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Waxero Shop</title>
+    <!-- Importando fuentes que se asemejan a tu diseño -->
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+  </head>
+  <body>
+    <!-- Contenedor principal con la imagen de fondo -->
+    <section class="hero-section">
+      
+      <!-- Navegación -->
+      <nav class="navbar">
+        <div class="logo">WAX<span class="text-yellow">ERO</span></div>
+        <ul class="nav-links">
+          <!-- Enlaces conectados a sus secciones (IDs) -->
+          <li><a href="#marca">MARCA</a></li>
+          <li><a href="#catalogo">CATÁLOGO</a></li>
+          <li><a href="#contacto">CONTACTO</a></li>
+        </ul>
+      </nav>
+
+      <!-- Contenido principal -->
+      <div class="hero-content">
+        <div class="subtitle-container">
+          <span class="subtitle">COLECCIÓN 2025</span>
+          <div class="line"></div>
+        </div>
+
+        <h1 class="main-title">
+          <span class="solid">WAX</span><br>
+          <span class="outline">ERO</span>
+        </h1>
+
+        <p class="description">
+          Ropa urbana hecha para los que se mueven. Cada pieza<br> diseñada en la ciudad, para la ciudad.
+        </p>
+
+        <div class="buttons">
+          <a href="#catalogo" class="btn-primary">
+            VER CATÁLOGO >
+          </a>
+          <a href="#marca" class="btn-secondary">
+            NUESTRA MARCA
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cinta animada (Marquee) -->
+    <div class="marquee">
+      <div class="marquee-content">
+        <!-- Se repite el texto para dar el efecto infinito -->
+        <span>ENVÍOS A TODO MÉXICO ✦ WAXERO ✦ STREETWEAR ✦ NUEVA COLECCIÓN ✦ </span>
+        <span>ENVÍOS A TODO MÉXICO ✦ WAXERO ✦ STREETWEAR ✦ NUEVA COLECCIÓN ✦ </span>
+        <span>ENVÍOS A TODO MÉXICO ✦ WAXERO ✦ STREETWEAR ✦ NUEVA COLECCIÓN ✦ </span>
+        <span>ENVÍOS A TODO MÉXICO ✦ WAXERO ✦ STREETWEAR ✦ NUEVA COLECCIÓN ✦ </span>
+      </div>
+    </div> <!-- Aquí se cierra correctamente el marquee -->
+
+    <!-- Para que los botones funcionen, envolvemos las secciones en contenedores con su ID -->
+    <div id="marca">
+      <VideoPresentacionAstroComponent />
+      <QuienesSomos />
+    </div>
+    
+    <div id="catalogo">
+      <Catalogo />
+    </div>
+    
+    <div id="contacto">
+      <Contacto />
+    </div>
+
+  </body>
 </html>
+
+<style>
+  :root {
+    /* Ajusta este código HEX al amarillo exacto de tu Figma */
+    --yellow: #FFD700; 
+    --dark: #111;
+    --white: #fff;
+  }
+
+  body, html {
+    margin: 0;
+    padding: 0;
+    font-family: 'Montserrat', sans-serif;
+    background-color: var(--dark);
+    color: var(--white);
+    /* Evita el scroll horizontal fantasma */
+    overflow-x: hidden; 
+  }
+
+  /* --- HERO SECTION --- */
+  .hero-section {
+    position: relative;
+    min-height: 100vh;
+    /* El gradiente oscurece la imagen un 80% a la izquierda para leer el texto */
+    background-image: linear-gradient(to right, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.3) 100%), url('/portadaw.jfif');
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* --- NAVBAR --- */
+  .navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 2rem 5%;
+  }
+
+  .logo {
+    font-family: 'Anton', sans-serif;
+    font-size: 1.8rem;
+    letter-spacing: 1px;
+  }
+
+  .text-yellow {
+    color: var(--yellow);
+  }
+
+  .nav-links {
+    list-style: none;
+    display: flex;
+    gap: 2.5rem;
+  }
+
+  .nav-links a {
+    color: rgba(255, 255, 255, 0.6);
+    text-decoration: none;
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    transition: color 0.3s;
+  }
+
+  .nav-links a:hover {
+    color: var(--white);
+  }
+
+  /* Ajuste para que el menú quepa en celulares */
+  @media (max-width: 768px) {
+    .nav-links {
+      gap: 15px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .nav-links a {
+      font-size: 0.7rem; 
+    }
+  }
+
+  /* --- CONTENIDO --- */
+  .hero-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 5%;
+    max-width: 800px;
+  }
+
+  .subtitle-container {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .subtitle {
+    color: var(--yellow);
+    font-weight: 600;
+    font-size: 0.75rem;
+    letter-spacing: 3px;
+  }
+
+  .line {
+    height: 1px;
+    width: 60px;
+    background-color: var(--yellow);
+  }
+
+  .main-title {
+    font-family: 'Anton', sans-serif;
+    font-size: clamp(6rem, 12vw, 10rem); 
+    line-height: 0.85;
+    margin: 0 0 1.5rem 0;
+  }
+
+  .solid {
+    color: var(--white);
+  }
+
+  .outline {
+    color: transparent;
+    -webkit-text-stroke: 2px var(--white); 
+  }
+
+  .description {
+    color: rgba(255, 255, 255, 0.7);
+    line-height: 1.6;
+    margin-bottom: 2.5rem;
+    max-width: 450px;
+    font-size: 0.95rem;
+  }
+
+  /* --- BOTONES --- */
+  .buttons {
+    display: flex;
+    gap: 1rem;
+  }
+
+  /* Los estilos ahora se aplican directamente a las clases de los botones */
+  .btn-primary, .btn-secondary {
+    padding: 1rem 2rem;
+    font-weight: 600;
+    font-size: 0.8rem;
+    letter-spacing: 1.5px;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: inline-block;
+    text-decoration: none;
+    text-align: center;
+    border: none;
+  }
+
+  .btn-primary {
+    background-color: var(--yellow);
+    color: var(--dark);
+  }
+
+  .btn-primary:hover {
+    background-color: #e6c200;
+  }
+
+  .btn-secondary {
+    background-color: transparent;
+    color: var(--white);
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--white);
+    background-color: rgba(255,255,255,0.05);
+  }
+
+  /* Pone un botón debajo del otro si la pantalla del celular es muy pequeña */
+  @media (max-width: 480px) {
+    .buttons {
+      flex-direction: column;
+    }
+  }
+
+  /* --- MARQUEE --- */
+  .marquee {
+    background-color: var(--yellow);
+    color: var(--dark);
+    padding: 0.8rem 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .marquee-content {
+    display: inline-block;
+    animation: marquee 25s linear infinite;
+    font-weight: 600;
+    font-size: 0.85rem;
+    letter-spacing: 3px;
+  }
+
+  @keyframes marquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+</style>

@@ -1,0 +1,764 @@
+
+
+---
+// src/components/Catalogo.astro
+
+// 1. Importamos la base de datos local que vas a crear
+import { inventario } from '../data/productos';
+
+// 2. Le pasamos el inventario a la variable "productos" para que el HTML de abajo siga funcionando
+const productos = inventario;
+---
+
+<section id="catalogo" class="catalog-section">
+  <div class="catalog-header">
+    <div class="header-titles">
+      <div class="subtitle">
+        <span class="number">02</span>
+        <span class="dash">&mdash;</span>
+        <span class="text">CATÁLOGO</span>
+      </div>
+      <h2 class="section-title">NUESTRAS<br>PIEZAS</h2>
+    </div>
+
+    <!-- Filtros con data-target -->
+    <div class="filters">
+      <button class="filter-btn active" data-target="sudaderas">SUDADERAS</button>
+      <button class="filter-btn" data-target="playeras">PLAYERAS</button>
+      <button class="filter-btn" data-target="bandoleras">BANDOLERAS</button>
+      <button class="filter-btn" data-target="pans">PANTS</button>
+      <button class="filter-btn" data-target="mariconera">MARICONERA</button>
+      <button class="filter-btn" data-target="mochilas">MOCHILAS</button>
+      
+    </div>
+  </div>
+
+  <div class="products-grid">
+    {productos.map((producto: any) => (
+      <article class={`product-card ${producto.destacado ? 'highlighted' : ''}`} data-category={producto.categoria}>
+        <div class="image-container">
+          {producto.etiqueta && (
+            <span class={`badge ${producto.tipoEtiqueta}`}>
+              {producto.etiqueta}
+            </span>
+          )}
+          <img src={producto.imagen} alt={producto.titulo} loading="lazy" decoding="async" />
+        </div>
+
+        <div class="card-body">
+          <div class="card-header">
+            <h3 class="product-title">{producto.titulo}</h3>
+            <span class="product-price">{producto.precio}</span>
+          </div>
+          <p class="product-description" set:html={producto.descripcion}></p>
+          <div class="product-color">
+            <span class="label">COLOR:</span> <span class="value">{producto.color}</span>
+          </div>
+
+          <div class="card-actions" style="display: flex; width: 100%;">
+            <button 
+              class="btn-outline btn-details"
+              style="width: 100%; text-align: center; justify-content: center;"
+              data-id={producto.id} 
+              data-title={producto.titulo}
+              data-price={producto.precio}
+              data-desc={producto.descripcion}
+              data-color={producto.color}
+              data-img={producto.imagen}
+              data-badge={producto.etiqueta}
+              data-badgetype={producto.tipoEtiqueta}
+            >
+              VER DETALLES
+            </button>
+          </div>
+        </div>
+      </article>
+    ))}
+  </div>
+</section>
+
+<!-- Botón Flotante del Carrito -->
+<button id="btn-open-cart" class="floating-cart">
+  🛍️ <span id="cart-count">0</span>
+</button>
+
+<!-- Panel Lateral (Drawer) -->
+<aside id="cart-drawer" class="cart-drawer">
+  <div class="cart-header">
+    <h2>TU CARRITO</h2>
+    <button id="btn-close-cart" class="close-btn">X</button>
+  </div>
+  
+  <div id="cart-items" class="cart-items">
+    <p class="empty-cart">Tu carrito está vacío.</p>
+  </div>
+  
+  <div class="cart-footer">
+    <div class="cart-total">
+      <span>TOTAL:</span>
+      <span>$<span id="cart-total-price">0</span></span>
+    </div>
+    
+    <!-- NUEVO: Botón para vaciar -->
+    <button id="btn-clear-cart" class="btn-clear">Vaciar carrito 🗑️</button>
+    
+    <button id="btn-checkout-wa" class="btn-whatsapp">
+      PEDIR POR WHATSAPP
+    </button>
+  </div>
+</aside>
+
+
+        
+<!-- MODAL DE DETALLES -->
+<div id="product-modal" class="modal-overlay">
+  <div class="modal-content">
+    <button class="close-modal">&times;</button>
+    
+    <div class="modal-grid">
+      <div class="modal-image-col">
+        <img class="modal-img" src="" alt="Producto" />
+      </div>
+      
+      <div class="modal-info-col">
+        <span class="badge modal-badge"></span>
+        <h2 class="modal-title">TÍTULO</h2>
+        <div class="modal-price">$0</div>
+        <p class="modal-desc">Descripción</p>
+        
+        <div class="modal-section">
+          <div class="section-label">COLOR</div>
+          <div class="modal-color">Color</div>
+        </div>
+        
+        <div class="modal-section">
+          <div class="section-label">TALLA</div>
+          <div class="size-selector">
+            <button class="size-btn active" data-size="S">S</button>
+            <button class="size-btn" data-size="M">M</button>
+            <button class="size-btn" data-size="L">L</button>
+            <button class="size-btn" data-size="XL">XL</button>
+          </div>
+        </div>
+        
+        <!-- NUEVO BOTÓN: AGREGAR AL CARRITO -->
+        <button id="modal-btn-add" class="btn-whatsapp btn-add-carrito">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          AGREGAR AL CARRITO
+        </button>
+
+        <p class="modal-footer-text" style="font-size: 0.7rem; color: gray; margin-top: 1rem; text-align: center;">
+          ENVÍOS A TODO MÉXICO • CALIDAD PREMIUM
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  // Esperamos a que el navegador cargue el HTML
+  document.addEventListener('DOMContentLoaded', () => {
+    
+    // Seleccionamos los elementos del carrito
+    const btnOpenCart = document.getElementById('btn-open-cart');
+    const btnCloseCart = document.getElementById('btn-close-cart');
+    const cartDrawer = document.getElementById('cart-drawer');
+
+    // Función para abrir el panel
+    if (btnOpenCart && cartDrawer) {
+      btnOpenCart.addEventListener('click', () => {
+        cartDrawer.classList.add('open');
+      });
+    }
+
+    // Función para cerrar el panel
+    if (btnCloseCart && cartDrawer) {
+      btnCloseCart.addEventListener('click', () => {
+        cartDrawer.classList.remove('open');
+      });
+    }
+  });
+</script>
+<!-- Notificación Flotante (Toast) -->
+<div id="toast" class="toast-notification">
+  ✅ <span id="toast-message">Producto agregado al carrito</span>
+</div>
+<style>
+  .btn-clear {
+    background: transparent;
+    color: rgba(255, 255, 255, 0.5);
+    border: none;
+    width: 100%;
+    padding: 0.5rem;
+    font-size: 0.75rem;
+    cursor: pointer;
+    margin-bottom: 15px;
+    transition: color 0.3s;
+    text-decoration: underline;
+    text-align: center;
+  }
+  
+  .btn-clear:hover {
+    color: #ff4444;
+  }
+  /* --- ANIMACIÓN DE REBOTE PARA EL CARRITO --- */
+  @keyframes cartBump {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.25); } /* Se hace 25% más grande */
+    100% { transform: scale(1); } /* Regresa a la normalidad */
+  }
+
+  .cart-bump {
+    animation: cartBump 0.3s ease-out;
+  }
+
+  /* --- ESTILOS DE LA NOTIFICACIÓN (TOAST) --- */
+  .toast-notification {
+    position: fixed;
+    bottom: -100px; /* Empieza oculta fuera de la pantalla por abajo */
+    left: 50%;
+    transform: translateX(-50%); /* La centra perfectamente */
+    background-color: var(--yellow);
+    color: var(--dark);
+    padding: 0.8rem 1.5rem;
+    border-radius: 50px;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 600;
+    font-size: 0.85rem;
+    box-shadow: 0 4px 15px rgba(255, 215, 0, 0.4);
+    z-index: 1000;
+    /* Un efecto elástico súper elegante para entrar y salir */
+    transition: bottom 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55); 
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    pointer-events: none; /* Para que no estorbe si el usuario intenta dar clic donde está */
+  }
+
+  /* Esta clase la pondremos con JavaScript para que suba a la pantalla */
+  .toast-notification.show {
+    bottom: 2rem; 
+  }
+  /* --- BOTÓN FLOTANTE --- */
+  .floating-cart {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    background-color: var(--yellow);
+    color: var(--dark);
+    border: none;
+    border-radius: 50px;
+    padding: 1rem 1.5rem;
+    font-size: 1.2rem;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+    z-index: 99;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: transform 0.3s;
+  }
+  .floating-cart:hover {
+    transform: scale(1.05);
+  }
+
+  /* --- PANEL LATERAL DEL CARRITO --- */
+  .cart-drawer {
+    position: fixed;
+    top: 0;
+    right: -100%; /* Empieza oculto fuera de la pantalla */
+    width: 100%;
+    max-width: 400px;
+    height: 100vh;
+    background-color: #1a1a1a;
+    border-left: 1px solid #333;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    transition: right 0.4s cubic-bezier(0.82, 0.085, 0.395, 0.895);
+    box-shadow: -5px 0 20px rgba(0,0,0,0.5);
+  }
+
+  /* Esta clase se la pondremos con JS para abrirlo */
+  .cart-drawer.open {
+    right: 0;
+  }
+
+  .cart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem;
+    border-bottom: 1px solid #333;
+  }
+  .cart-header h2 {
+    margin: 0;
+    font-family: 'Anton', sans-serif;
+    color: var(--white);
+    letter-spacing: 1px;
+  }
+  .close-btn {
+    background: transparent;
+    color: var(--white);
+    border: none;
+    font-size: 1.2rem;
+    cursor: pointer;
+  }
+
+  .cart-items {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1.5rem;
+  }
+  .empty-cart {
+    text-align: center;
+    color: rgba(255,255,255,0.5);
+    margin-top: 2rem;
+  }
+
+  .cart-footer {
+    padding: 1.5rem;
+    border-top: 1px solid #333;
+    background-color: var(--dark);
+  }
+  .cart-total {
+    display: flex;
+    justify-content: space-between;
+    font-weight: bold;
+    font-size: 1.2rem;
+    margin-bottom: 1rem;
+    color: var(--white);
+  }
+  .btn-whatsapp {
+    width: 100%;
+    background-color: #25D366; /* Verde WhatsApp */
+    color: white;
+    border: none;
+    padding: 1rem;
+    font-weight: bold;
+    font-size: 1rem;
+    cursor: pointer;
+    border-radius: 5px;
+    transition: background 0.3s;
+  }
+  .btn-whatsapp:hover {
+    background-color: #1ebe57;
+  }
+  /* --- ESTILOS ANTERIORES DEL CATÁLOGO --- */
+  .catalog-section { padding: 6rem 5%; background-color: var(--dark); color: var(--white); }
+  .catalog-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 4rem; flex-wrap: wrap; gap: 2rem; }
+  .subtitle { display: flex; align-items: center; gap: 0.5rem; color: var(--yellow); font-weight: 600; font-size: 0.75rem; letter-spacing: 2px; margin-bottom: 1rem; }
+  .section-title { font-family: 'Anton', sans-serif; font-size: clamp(3.5rem, 5vw, 5rem); line-height: 0.9; margin: 0; text-transform: uppercase; }
+  .filters { display: flex; gap: 0.5rem;
+  /* Agregamos el comportamiento de scroll horizontal */
+    overflow-x: auto; 
+    flex-wrap: nowrap; 
+    padding-bottom: 10px; /* Un poco de espacio extra abajo */
+    -webkit-overflow-scrolling: touch; 
+    scrollbar-width: none; /* Oculta la barra en Firefox */}
+    .filters::-webkit-scrollbar {
+    display: none;
+    }
+  .filter-btn { background: transparent; color: rgba(255, 255, 255, 0.5); border: 1px solid rgba(255, 255, 255, 0.1); padding: 0.8rem 1.5rem; font-family: 'Montserrat', sans-serif; font-size: 0.75rem; font-weight: 600; letter-spacing: 1px; cursor: pointer; transition: all 0.3s ease;
+flex-shrink: 0;
+}
+  .filter-btn.active, .filter-btn:hover { background-color: var(--yellow); color: #111; border-color: var(--yellow); }
+  .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 2rem; }
+  .product-card { background-color: #1a1a1a; border: 1px solid #333; display: flex; flex-direction: column; transition: border-color 0.3s ease; }
+  
+  /* NUEVA CLASE PARA OCULTAR PRODUCTOS AL FILTRAR */
+  .product-card.hidden { display: none; }
+
+  .product-card:hover, .product-card.highlighted { border-color: var(--yellow); }
+  .image-container { position: relative; width: 100%; aspect-ratio: 4/5; background-color: #222; overflow: hidden; }
+  .image-container img { width: 100%; height: 100%; object-fit: cover; }
+  .badge { position: absolute; top: 1rem; left: 1rem; padding: 0.4rem 0.8rem; font-family: 'Montserrat', sans-serif; font-size: 0.65rem; font-weight: 700; letter-spacing: 1px; z-index: 10; }
+  .badge.yellow { background-color: var(--yellow); color: #111; }
+  .badge.cyan { background-color: #00E5FF; color: #111; }
+  .card-body { padding: 1.5rem; display: flex; flex-direction: column; flex-grow: 1; }
+  .card-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 1rem; }
+  .product-title { font-family: 'Anton', sans-serif; font-size: 1.5rem; margin: 0; letter-spacing: 1px; }
+  .product-price { font-family: 'Anton', sans-serif; font-size: 1.5rem; color: var(--yellow); }
+  .product-description { color: rgba(255, 255, 255, 0.5); font-size: 0.8rem; line-height: 1.5; margin: 0 0 1.5rem 0; flex-grow: 1; white-space: normal;
+    overflow-wrap: break-word;
+    word-break: break-word;}
+  .product-color { font-size: 0.65rem; font-weight: 700; letter-spacing: 1px; margin-bottom: 1.5rem; }
+  .product-color .label { color: rgba(255, 255, 255, 0.4); }
+  .product-color .value { color: var(--white); }
+  .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .card-actions button { padding: 0.8rem 0; font-family: 'Montserrat', sans-serif; font-size: 0.75rem; font-weight: 600; letter-spacing: 1px; cursor: pointer; border: 1px solid transparent; transition: all 0.3s ease; display: flex; justify-content: center; align-items: center; gap: 0.5rem; }
+  .btn-outline { background-color: transparent; color: var(--white); border-color: rgba(255, 255, 255, 0.2); }
+  .btn-outline:hover { border-color: var(--white); background-color: rgba(255, 255, 255, 0.05); }
+  .btn-solid { background-color: var(--yellow); color: #111; }
+  .btn-solid:hover { background-color: #e6c200; }
+
+  /* --- ESTILOS DEL MODAL (Permanecen igual) --- */
+  .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.85); display: flex; justify-content: center; align-items: center; z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+  .modal-overlay.active { opacity: 1; pointer-events: auto; }
+  .modal-content { background-color: #222; width: 90%; max-width: 900px; position: relative; border: 1px solid #333; transform: translateY(20px); transition: transform 0.3s ease; }
+  .modal-overlay.active .modal-content { transform: translateY(0); }
+  .close-modal { position: absolute; top: 1rem; right: 1.5rem; background: transparent; border: none; color: var(--white); font-size: 2rem; cursor: pointer; z-index: 10; transition: color 0.3s; }
+  .close-modal:hover { color: var(--yellow); }
+  .modal-grid { display: grid; grid-template-columns: 1fr 1fr; }
+  .modal-image-col { background-color: #111; }
+  .modal-img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 4/5; }
+  .modal-info-col { padding: 3rem; display: flex; flex-direction: column; position: relative; }
+  .modal-badge { position: static; display: inline-block; align-self: flex-start; margin-bottom: 1.5rem; }
+  .modal-title { font-family: 'Anton', sans-serif; font-size: 2.5rem; margin: 0 0 0.5rem 0; letter-spacing: 1px; line-height: 1; }
+  .modal-price { font-family: 'Anton', sans-serif; font-size: 2rem; color: var(--yellow); margin-bottom: 1.5rem; }
+  .modal-desc { color: rgba(255, 255, 255, 0.6); font-size: 0.85rem; line-height: 1.6; margin-bottom: 2rem; }
+  .modal-section { margin-bottom: 1.5rem; }
+  .section-label { font-size: 0.65rem; color: rgba(255, 255, 255, 0.4); letter-spacing: 1px; margin-bottom: 0.5rem; }
+  .modal-color { font-size: 0.85rem; font-weight: 600; }
+  .size-selector { display: flex; gap: 0.5rem; }
+  .size-btn { background: transparent; color: var(--white); border: 1px solid #444; padding: 0.8rem; width: 3rem; text-align: center; font-family: 'Montserrat', sans-serif; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .size-btn:hover { border-color: #888; }
+  .size-btn.active { background-color: var(--yellow); color: #111; border-color: var(--yellow); }
+  .btn-whatsapp { background-color: #25D366; color: white; border: none; padding: 1rem; font-family: 'Montserrat', sans-serif; font-size: 0.8rem; font-weight: 700; letter-spacing: 1px; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 0.8rem; margin-top: 1rem; margin-bottom: 1.5rem; transition: background-color 0.3s; }
+  .btn-whatsapp:hover { background-color: #1ebe57; }
+  .modal-footer { font-size: 0.6rem; color: rgba(255, 255, 255, 0.4); letter-spacing: 1px; text-transform: uppercase; }
+
+  @media (max-width: 768px) {
+    .modal-grid { grid-template-columns: 1fr; }
+    .modal-content { max-height: 90vh; overflow-y: auto; }
+    .modal-info-col { padding: 2rem; }
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    
+    // --- LÓGICA DEL FILTRO ---
+    const filterButtons = document.querySelectorAll('.filter-btn') as NodeListOf<HTMLButtonElement>;
+    const productCards = document.querySelectorAll('.product-card') as NodeListOf<HTMLElement>;
+
+    // Iniciar mostrando solo la categoría activa (Sudaderas)
+    const initialCategory = document.querySelector('.filter-btn.active')?.getAttribute('data-target');
+    productCards.forEach(card => {
+      if (card.dataset.category !== initialCategory) {
+        card.classList.add('hidden');
+      }
+    });
+
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        // 1. Cambiar la clase activa en los botones
+        filterButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        // 2. Obtener la categoría seleccionada
+        const targetCategory = btn.dataset.target;
+
+        // 3. Mostrar/Ocultar los productos según su data-category
+        productCards.forEach(card => {
+          if (card.dataset.category === targetCategory) {
+            card.classList.remove('hidden');
+          } else {
+            card.classList.add('hidden');
+          }
+        });
+      });
+    });
+
+    // --- LÓGICA DEL MODAL (Permanece igual con las correcciones de TypeScript) ---
+    const modal = document.getElementById('product-modal') as HTMLElement;
+    if (!modal) return;
+    const closeBtn = document.querySelector('.close-modal') as HTMLButtonElement;
+    const detailButtons = document.querySelectorAll('.btn-details') as NodeListOf<HTMLElement>;
+    
+    const mImg = modal.querySelector('.modal-img') as HTMLImageElement;
+    const mTitle = modal.querySelector('.modal-title') as HTMLElement;
+    const mPrice = modal.querySelector('.modal-price') as HTMLElement;
+    const mDesc = modal.querySelector('.modal-desc') as HTMLElement;
+    const mColor = modal.querySelector('.modal-color') as HTMLElement;
+    const mBadge = modal.querySelector('.modal-badge') as HTMLElement;
+    const sizeButtons = modal.querySelectorAll('.size-btn') as NodeListOf<HTMLElement>;
+    const waText = modal.querySelector('.wa-text') as HTMLElement;
+
+    let currentSize = 'S'; 
+
+    detailButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const data = btn.dataset;
+        mTitle.textContent = data.title || '';
+        mPrice.textContent = data.price || '';
+        mDesc.textContent = data.desc || '';
+        mColor.textContent = data.color || '';
+        mImg.src = data.img || '';
+
+        if (data.badge) {
+          mBadge.textContent = data.badge;
+          mBadge.style.display = 'inline-block';
+          mBadge.className = `badge modal-badge ${data.badgetype}`;
+        } else {
+          mBadge.style.display = 'none';
+        }
+
+        sizeButtons.forEach(b => b.classList.remove('active'));
+        if (sizeButtons[0]) sizeButtons[0].classList.add('active');
+        currentSize = 'S';
+        updateWaText();
+
+        modal.classList.add('active');
+      });
+    });
+
+    closeBtn.addEventListener('click', () => modal.classList.remove('active'));
+    
+    modal.addEventListener('click', (e) => {
+      if(e.target === modal) {
+        modal.classList.remove('active');
+      }
+    });
+
+    sizeButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        sizeButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentSize = btn.dataset.size || 'S';
+        updateWaText();
+      });
+    });
+
+    function updateWaText() {
+      waText.innerHTML = `COMPRAR POR WHATSAPP &mdash; TALLA ${currentSize}`;
+    }
+  });
+</script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    
+    // --- 1. ELEMENTOS DEL DOM ---
+    const btnOpenCart = document.getElementById('btn-open-cart');
+    const btnCloseCart = document.getElementById('btn-close-cart');
+    const cartDrawer = document.getElementById('cart-drawer');
+    const cartCount = document.getElementById('cart-count');
+    const cartItemsContainer = document.getElementById('cart-items');
+    const cartTotalPrice = document.getElementById('cart-total-price');
+    
+    // Memoria del carrito
+    let carrito: any[] = [];
+
+    // Abrir / Cerrar panel
+    if (btnOpenCart && cartDrawer) {
+      btnOpenCart.addEventListener('click', () => cartDrawer.classList.add('open'));
+    }
+    if (btnCloseCart && cartDrawer) {
+      btnCloseCart.addEventListener('click', () => cartDrawer.classList.remove('open'));
+    }
+
+    // --- 2. FUNCIÓN PARA DIBUJAR EL CARRITO ---
+    function actualizarCarritoUI() {
+      if (!cartItemsContainer || !cartTotalPrice || !cartCount) return;
+
+      // Actualizar la burbuja de cantidad
+      cartCount.textContent = carrito.length.toString();
+
+      // Si el carrito está vacío
+      if (carrito.length === 0) {
+        cartItemsContainer.innerHTML = '<p class="empty-cart">Tu carrito está vacío.</p>';
+        cartTotalPrice.textContent = '0';
+        return;
+      }
+
+      // Si hay productos, limpiamos el contenedor y empezamos a dibujar
+      cartItemsContainer.innerHTML = '';
+      let total = 0;
+
+      carrito.forEach((producto, index) => {
+        total += producto.precio;
+
+        // Inyectamos el HTML de cada prenda en el carrito
+        const itemHTML = `
+          <div style="display: flex; gap: 15px; margin-bottom: 20px; border-bottom: 1px solid #333; padding-bottom: 15px; align-items: center;">
+            <img src="${producto.imagen}" alt="${producto.titulo}" style="width: 70px; height: 70px; object-fit: cover; border-radius: 5px;">
+            <div style="flex: 1;">
+              <h4 style="margin: 0; font-size: 0.9rem; color: #fff; font-family: 'Anton', sans-serif; letter-spacing: 1px;">${producto.titulo}</h4>
+              <p style="margin: 5px 0 0 0; font-size: 0.8rem; color: #aaa;">Talla: ${producto.talla}</p>
+              <p style="margin: 5px 0 0 0; font-weight: bold; color: var(--yellow);">$${producto.precio}</p>
+            </div>
+            <button class="btn-remove-item" data-index="${index}" style="background: none; border: none; color: #ff4444; cursor: pointer; font-size: 1.5rem; padding: 0 10px;">&times;</button>
+          </div>
+        `;
+        cartItemsContainer.insertAdjacentHTML('beforeend', itemHTML);
+      });
+
+      // Actualizamos el total de dinero
+      cartTotalPrice.textContent = total.toString();
+
+      // Agregamos la función para eliminar productos del carrito
+      const removeButtons = cartItemsContainer.querySelectorAll('.btn-remove-item');
+      removeButtons.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const target = e.target as HTMLElement;
+          const idx = parseInt(target.getAttribute('data-index') || '0');
+          carrito.splice(idx, 1); // Borramos el producto del arreglo
+          actualizarCarritoUI(); // Volvemos a dibujar
+        });
+      });
+    }
+
+    // --- 3. LÓGICA DEL MODAL Y AÑADIR AL CARRITO ---
+    const modal = document.getElementById('product-modal');
+    const detailButtons = document.querySelectorAll('.btn-details');
+
+    if (modal) {
+      const closeBtn = modal.querySelector('.close-modal');
+      const modalImg = modal.querySelector('.modal-img') as HTMLImageElement;
+      const modalTitle = modal.querySelector('.modal-title');
+      const modalPrice = modal.querySelector('.modal-price');
+      const modalDesc = modal.querySelector('.modal-desc');
+      const modalColor = modal.querySelector('.modal-color');
+      const modalBadge = modal.querySelector('.modal-badge') as HTMLElement;
+      const modalBtnAdd = document.getElementById('modal-btn-add'); 
+      const sizeButtons = modal.querySelectorAll('.size-btn');
+
+      // Tallas interactivas
+      sizeButtons.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          sizeButtons.forEach(b => b.classList.remove('active'));
+          (e.target as HTMLElement).classList.add('active');
+        });
+      });
+
+      // Abrir modal y cargar datos (Cambiamos varibles a fallback seguro para TS)
+      detailButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-id') || '';
+          const title = btn.getAttribute('data-title') || 'Producto';
+          const price = btn.getAttribute('data-price') || '$0';
+          const desc = btn.getAttribute('data-desc') || '';
+          const color = btn.getAttribute('data-color') || '';
+          const img = btn.getAttribute('data-img') || '';
+          const badge = btn.getAttribute('data-badge');
+          const badgeType = btn.getAttribute('data-badgetype');
+
+          if(modalImg) modalImg.src = img;
+          if(modalTitle) modalTitle.textContent = title;
+          if(modalPrice) modalPrice.textContent = price;
+          if(modalDesc) modalDesc.innerHTML = desc;
+          if(modalColor) modalColor.textContent = color;
+
+          if (badge && modalBadge) {
+            modalBadge.textContent = badge;
+            modalBadge.className = `badge modal-badge ${badgeType}`;
+            modalBadge.style.display = 'inline-block';
+          } else if (modalBadge) {
+            modalBadge.style.display = 'none';
+          }
+
+          if(modalBtnAdd) {
+            modalBtnAdd.setAttribute('data-id', id);
+            modalBtnAdd.setAttribute('data-titulo', title);
+            modalBtnAdd.setAttribute('data-precio', price);
+            modalBtnAdd.setAttribute('data-imagen', img);
+          }
+
+          modal.classList.add('active'); 
+        });
+      });
+
+      // Cerrar modal
+      if(closeBtn) {
+        closeBtn.addEventListener('click', () => modal.classList.remove('active'));
+      }
+
+      // AGREGAR AL CARRITO
+      if (modalBtnAdd) {
+        modalBtnAdd.addEventListener('click', () => {
+          const tallaActiva = modal.querySelector('.size-btn.active');
+          const tallaSeleccionada = tallaActiva ? tallaActiva.getAttribute('data-size') : 'M';
+          
+          const precioString = modalBtnAdd.getAttribute('data-precio') || '0';
+          const precioNumerico = parseFloat(precioString.replace('$', ''));
+
+          const productoAgregar = {
+            id: (modalBtnAdd.getAttribute('data-id') || '') + '-' + tallaSeleccionada,
+            titulo: modalBtnAdd.getAttribute('data-titulo') || '',
+            precio: isNaN(precioNumerico) ? 0 : precioNumerico,
+            imagen: modalBtnAdd.getAttribute('data-imagen') || '',
+            talla: tallaSeleccionada
+          };
+
+          // 1. Guardar en memoria
+          carrito.push(productoAgregar);
+
+          // 2. Ejecutar la función que dibuja el panel lateral
+          actualizarCarritoUI();
+
+          // 3. Cerrar ventana modal
+          modal.classList.remove('active');
+          
+          // --- NUEVAS ANIMACIONES ---
+          if (btnOpenCart) {
+            btnOpenCart.classList.remove('cart-bump');
+            void btnOpenCart.offsetWidth; 
+            btnOpenCart.classList.add('cart-bump');
+          }
+
+          // Mostrar la notificación (Toast)
+          const toast = document.getElementById('toast');
+          const toastMessage = document.getElementById('toast-message');
+          
+          if (toast && toastMessage) {
+            toastMessage.textContent = `${productoAgregar.titulo} (Talla ${productoAgregar.talla}) en tu carrito`;
+            toast.classList.add('show');
+            setTimeout(() => {
+              toast.classList.remove('show');
+            }, 3000);
+          }
+        }); // <--- ESTE ES EL CIERRE QUE SE HABÍA BORRADO
+      }
+    } // <--- Cierre del if (modal)
+
+    // --- FUNCIÓN PARA VACIAR CARRITO ---
+    const btnClearCart = document.getElementById('btn-clear-cart');
+    
+    if (btnClearCart) {
+      btnClearCart.addEventListener('click', () => {
+        // Evitamos hacer algo si ya está vacío
+        if (carrito.length === 0) return;
+        
+        // Pedimos una pequeña confirmación para evitar clics accidentales
+        if (confirm('¿Estás seguro de que quieres eliminar todos los productos?')) {
+          carrito = []; // Vaciamos la memoria
+          actualizarCarritoUI(); // Redibujamos la pantalla
+        }
+      });
+    }
+
+    // --- 4. CHECKOUT POR WHATSAPP ---
+    const btnCheckoutWA = document.getElementById('btn-checkout-wa');
+    
+    if (btnCheckoutWA) {
+      btnCheckoutWA.addEventListener('click', () => {
+        if (carrito.length === 0) {
+          alert('Tu carrito está vacío. ¡Agrega algunas piezas primero!');
+          return;
+        }
+
+        const numeroWhatsApp = "525512345678"; // Recuerda poner tu número real
+        
+        let textoMensaje = "🔥 *NUEVO PEDIDO - WAXERO SHOP* 🔥\n\n";
+        textoMensaje += "Hola, quiero realizar la compra de los siguientes artículos:\n\n";
+
+        carrito.forEach((item, index) => {
+          textoMensaje += `*${index + 1}.* ${item.titulo}\n`;
+          textoMensaje += `   Talla: ${item.talla}\n`;
+          textoMensaje += `   Precio: $${item.precio}\n\n`;
+        });
+
+        const totalActual = document.getElementById('cart-total-price')?.textContent || '0';
+        textoMensaje += `💰 *TOTAL A PAGAR: $${totalActual}*\n\n`;
+        textoMensaje += "Quedo en espera de los detalles para el pago y envío. 🚀";
+
+        const mensajeCodificado = encodeURIComponent(textoMensaje);
+        const urlWhatsApp = `https://wa.me/${numeroWhatsApp}?text=${mensajeCodificado}`;
+
+        window.open(urlWhatsApp, '_blank');
+      });
+    }
+  }); // <--- Cierre del DOMContentLoaded
+</script>
