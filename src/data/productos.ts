@@ -1,4 +1,3 @@
-
 // src/data/productos.ts
 
 export const inventario = [
@@ -18,13 +17,13 @@ export const inventario = [
     id: "sud-est-03",
     categoria: "sudaderas",
     titulo: "SUDADERA BORDADA",
-    precio: "$1500", // Lo pones ya con formato
+    precio: "$1500",
     descripcion: "Sudadera oversized de alta calidad con interior afelpado.<br>Serigrafía premium al frente.",
     color: "Negro / Dorado",
     etiqueta: "NUEVO",
-    tipoEtiqueta: "yellow", // o "badge-hot", "badge-sold"
+    tipoEtiqueta: "yellow",
     destacado: true,
-    imagen: "/2.jfif" // Apunta a tu carpeta public
+    imagen: "/2.jfif"
   },
   {
     id: "play-bas-01",
@@ -39,7 +38,7 @@ export const inventario = [
     imagen: "/PALYERABW.jfif"
   },
   {
-    id: "play-bas-01",
+    id: "band-can-01",
     categoria: "bandoleras",
     titulo: "CANGURO GRANDE",
     precio: "$800",
@@ -51,7 +50,7 @@ export const inventario = [
     imagen: "CANGGW.jfif"
   },
   {
-    id: "play-bas-01",
+    id: "pans-bas-01",
     categoria: "pans",
     titulo: "PANS BASICO",
     precio: "$850",
@@ -63,7 +62,7 @@ export const inventario = [
     imagen: "/PANSW.jfif"
   },
   {
-    id: "play-bas-01",
+    id: "mari-01",
     categoria: "mariconera",
     titulo: "MARICONERA",
     precio: "$450",
@@ -75,7 +74,7 @@ export const inventario = [
     imagen: "/BANDOLERAW.jfif"
   },
   {
-    id: "play-bas-01",
+    id: "moch-bas-01",
     categoria: "mochilas",
     titulo: "MOCHILA BASICA",
     precio: "$600",
